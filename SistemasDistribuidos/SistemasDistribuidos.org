@@ -241,7 +241,7 @@ pag 27 libro
 - [X] Lectura del libro (pág. 300 - 305)
 
 ** Tema 11: Sistema de archivos en red de Sun (NFS)
-- [ ] Lectura del libro (pág. 305 - 316)
+- [X] Lectura del libro (pág. 305 - 316)
 
 * Bibliografía
 ** Sistemas Distribuidos Conceptos y Diseño

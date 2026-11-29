@@ -558,6 +558,8 @@ CLOSED: [2026-11-12 Thu 10:48]
 
 * Tema 6 : Arquitecturas de sistemas de bases de datos
 
+- [X] Lectura atenta Cap 17
+
 * Tema 7 : Bases de datos distribuidas
 
 * Tema 8 : Modelos de bases de datos no relacionales
