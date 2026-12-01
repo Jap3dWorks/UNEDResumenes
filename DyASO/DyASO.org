@@ -265,12 +265,12 @@ int main(void) {
 }
 #+end_src
 
-probar código pag 320
-
-pag 303
-
 ** Plan de trabajo
 *** TODO Lectura Atenta
+- pag 347
+- probar código pag 320, sincr procesos
+
+
 
 * Bibliografía
 ** Fundamentos del sistema operativo UNIX

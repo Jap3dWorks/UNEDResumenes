@@ -243,6 +243,16 @@ pag 27 libro
 ** Tema 11: Sistema de archivos en red de Sun (NFS)
 - [X] Lectura del libro (pág. 305 - 316)
 
+* Módulo 4
+** Tema 12 : Nombres y direcciones en un entorno distribuido
+- [X] 336-339
+  
+** Tema 13 : Servicio de nombers de la Web : DNS
+- [X] 339-352
+  
+** Tema 14 : Servicios de directorio y descubrimiento X500-LDAP
+- [X] 352-364
+
 * Bibliografía
 ** Sistemas Distribuidos Conceptos y Diseño
 :PROPERTIES:
