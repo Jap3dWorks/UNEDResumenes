@@ -561,7 +561,6 @@ CLOSED: [2026-11-12 Thu 10:48]
 - [X] Lectura atenta Cap 17
 
 * Tema 7 : Bases de datos distribuidas
-
 * Tema 8 : Modelos de bases de datos no relacionales
 - hay tipo *SQL* y tipo *NO SQL*
 
