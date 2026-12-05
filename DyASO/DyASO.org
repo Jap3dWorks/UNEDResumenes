@@ -270,8 +270,6 @@ int main(void) {
 - pag 347
 - probar código pag 320, sincr procesos
 
-
-
 * Bibliografía
 ** Fundamentos del sistema operativo UNIX
 :PROPERTIES:
