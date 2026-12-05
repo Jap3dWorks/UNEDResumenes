@@ -265,6 +265,125 @@ int main(void) {
 }
 #+end_src
 
+** Mecanismos IPC de System V
+
+Creacion de una llave
+#+name: crear-llave
+#+begin_src C :tangle snippets/crear_llave.c :mkdirp yes
+#include <sys/types.h>
+#include <sys/ipc.h>
+#include <stdio.h>
+#include <stdlib.h>
+
+int main(void) {
+    key_t llave;
+    if((llave=ftok("crear_llave.c", 'A')) == -1) {
+        perror("ftok");
+        exit(1);
+    }
+
+    printf("llave id %d", llave);
+}
+#+end_src
+
+
+
+#+begin_src C :tangle snippets/semaforos01.c :mkdirp yes
+#include <sys/sem.h>
+#include <sys/types.h>
+#include <sys/ipc.h>
+#include <stdio.h>
+#include <stdlib.h>
+
+int main(void) {
+    key_t llave;
+    int semid;
+    if((llave=ftok("crear_llave.c", 'A')) == -1) {
+        perror("ftok");
+        exit(1);
+    }
+
+    printf("llave id %d", llave);
+    semid=semget(llave, 5, IPC_CREATE | 0600);
+    if (-1 == semid) {
+        perror("semid");
+        exit(2);
+    }
+
+    printf("semid %d \n", semid);
+}
+#+end_src
+
+#+begin_src C :tangle snippets/semaforos02.c :mkdirp yes
+#include <sys/types.h>
+#include <sys/ipc.h>
+#include <sys/sem.h>
+#include <sys/shm.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <sys/wait.h>
+#include <unistd.h>
+
+int init_sem(int semid, ushort valor) {
+    ushort sem_array[1];
+    sem_array[0]=valor;
+
+    if (-1 == semctl(semid, 0, SETALL, sem_array)){
+        perror("semctl");
+        return -1;
+    }
+
+    return 0;
+}
+
+int wait_sem(int semid) {
+    struct sembuf op[1];
+    op[0].sem_num=0;
+    op[0].sem_op=-1;  // decremento de 1
+    op[0].sem_flg=0;
+    if (-1 == semop(semid, op, 1)) {
+        perror("semop");
+        return -1;
+    }
+    return 0;
+}
+
+int signal_sem(int semid) {
+    struct sembuf op[1];
+    op[0].sem_num=0;
+    op[0].sem_op = 1; // incremento de 1
+    op[0].sem_flg=0;
+    if (-1 == semop(semid, op, 1)) {
+        perror("Error semop:");
+        return -1;
+    }
+    return 0;
+}
+
+int main(void) {
+    int pid, semid, status;
+    semid=semget(IPC_PRIVATE,1,ICP_CREAT | 0600);
+    if (-1 == semid) { perror("semget"); exit(1); }
+    init_sem(semid, 0);         /* inicio en 0 */
+
+    if(pid=fork()==-1) {
+        exit(2);
+    }
+    if(0==pid) {
+        wait_sem(semid);
+        printf("Hijo acaba\n");
+    }
+    else {
+        printf("Padre empieza\n");
+        sleep(5);
+        signal_sem(semid);
+        wait(&status);
+        printf("padre acaba\n");
+        semctl(semid, IPC_RMID, 0);
+    }
+}
+#+end_src
+
 ** Plan de trabajo
 *** TODO Lectura Atenta
 - pag 347
