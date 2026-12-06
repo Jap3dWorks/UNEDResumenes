@@ -463,6 +463,54 @@ int main(void) {
 #+end_src
 
 
+*** Memoria Compartida
+
+#+begin_src C :tangle snippets/mem_compartida.c
+#include <sys/types.h>
+#include <sys.ipc.h>
+#include <sys/shm.h>
+#include <stdio.h>
+#include <sys/wait.h>
+#include <stdlib.h>
+#include <unistd.h>
+
+#define MAX 10
+
+int main(void) {
+    int shmid,pid,i,status;
+    int * array;
+    key_t llave;
+    if((llave=ftok("mem_compartida.c", 'A'))==-1) {
+        perror("ftok");exit(1);
+    }
+
+    shmid = shmget(llave,MAX*sizeof(int), IPC_CREAT | 0600);
+    if (-1 == shmid) { perror("shmget"); exit(2); }
+
+    array = shmat(shmid,0,0);
+
+    if (-1==(pid=fork())) { perror("fork"); exit(3); }
+    if(0==pid) {
+        /* hijo */
+        for(i=0;i<MAX;i++) {
+            array[i]=i;
+        }
+    }
+    else {
+        /* padre */
+        wait(&status);
+        for(i=0;i<MAX;i++) {
+            printf("%d \n", array[i]);
+        }
+    }
+
+    /* desligar el array */
+    shmdt(array);
+    /* liberar el acceso a la mem compartida */
+    shmctl(shmid, IPC_RMID, 0);
+}
+
+#+end_src
 
 ** Plan de trabajo
 *** TODO Lectura Atenta
