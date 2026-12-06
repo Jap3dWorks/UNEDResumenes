@@ -267,6 +267,8 @@ int main(void) {
 
 ** Mecanismos IPC de System V
 
+*** Creacion llaves
+
 Creacion de una llave
 #+name: crear-llave
 #+begin_src C :tangle snippets/crear_llave.c :mkdirp yes
@@ -286,7 +288,7 @@ int main(void) {
 }
 #+end_src
 
-
+*** Semáforos
 
 #+begin_src C :tangle snippets/semaforos01.c :mkdirp yes
 #include <sys/sem.h>
@@ -362,6 +364,7 @@ int signal_sem(int semid) {
 
 int main(void) {
     int pid, semid, status;
+    /* Llave privada IPC_PRIVATE */
     semid=semget(IPC_PRIVATE,1,ICP_CREAT | 0600);
     if (-1 == semid) { perror("semget"); exit(1); }
     init_sem(semid, 0);         /* inicio en 0 */
@@ -383,6 +386,83 @@ int main(void) {
     }
 }
 #+end_src
+
+El recurso iniciado con *IPC_PRIVATE* es accesible por el proceso creador y los procesos hijos.
+
+*** Paso de mensajes
+
+Crear una cola de mensajes
+
+#+begin_src C :tangle snippets/paso_mensajes01.c :mkdirp yes
+#include <sys/ipc.h>
+#include <sys/msg.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <unistd.h>
+
+int main(void) {
+    int msqid;
+    key_t llave;
+    llave=ftok("paso_mensajes01.c", 'A');
+    msqid=msgget(llave, IPC_CREAT | 0600);
+    if(-1==msqid) { perror("msgget"); exit(2); }
+
+    sleep(10);
+    printf("\nFin\n");
+    // Destruir cola de mensajes
+    msgctl(msqid, IPC_RMID, 0);
+}
+
+#+end_src
+
+#+begin_src C :tangle snippets/paso_mensajes02.c :mkdirp yes
+#include <sys/ipc.h>
+#include <sys/msg.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <unistd.h>
+
+int main(void) {
+    int msqid;
+    key_t llave;
+    struct {
+        long tipo;
+        char cadena[50];
+    } mensaje;
+
+    int longitud = sizeof(mensaje) - sizeof(mensaje.tipo);
+
+    llave = ftok("paso_mensajes02.c", 'A');
+
+    msqid = msgget(llave, IPC_CREAT | 0600);
+
+    if (-1 == meqid) {
+        perror("semid");
+        exit(1);
+    }
+
+    mensaje.tipo=2;
+    strcpy(mensaje.cadena, "MI PRIMER MENSAJE");
+
+    // envio del mensaje
+    if (-1 == msgsnd(msqid, &mensaje, longitud, 0)) {
+        perror("msgsnd");
+        exit(2);
+    }
+
+    mensaje.tipo=2;
+    if (-1 == msgrcv(msqid, &mensaje, longitud, 2, 0)) {
+        perror("msgrcv");
+        exit(3);
+    }
+
+    printf("Recibido: %s \n", mensaje.cadena);
+    // borrar ipc
+    msgctl(msqid, IPC_RMID, 0);
+}
+#+end_src
+
+
 
 ** Plan de trabajo
 *** TODO Lectura Atenta
