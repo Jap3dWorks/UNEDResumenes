@@ -517,6 +517,12 @@ int main(void) {
 - pag 347
 - probar código pag 320, sincr procesos
 
+* 7 Gestión de Memoria en UNIX
+** Plan de Trabajo
+- [X] Lectura T7. pag 335 
+
+* 8 Sistema de Archivos
+* 9
 * Bibliografía
 ** Fundamentos del sistema operativo UNIX
 :PROPERTIES:
@@ -527,3 +533,4 @@ int main(void) {
 :END:
 
 [[/var/mnt/data/Devs/UNED/UNEDDocs/DyASO/]]
+
