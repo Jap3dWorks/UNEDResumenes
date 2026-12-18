@@ -561,8 +561,14 @@ CLOSED: [2026-11-12 Thu 10:48]
 - [X] Lectura atenta Cap 17
 
 * Tema 7 : Bases de datos distribuidas
+
+- [X] Lectura atenta Cap 19
+
 * Tema 8 : Modelos de bases de datos no relacionales
+
 - hay tipo *SQL* y tipo *NO SQL*
+- PDF : [[file:/var/mnt/data/Devs/UNED/UNEDDocs/SistemasDeBasesDeDatos/Tema8NoSQL_2020_09_11-6927911.pdf]]
+- videoclase : [[https://www.youtube.com/watch?v=9qhc4yYuT3Q]]
 
 * Bibliografía
 ** Fundamentos de bases de datos

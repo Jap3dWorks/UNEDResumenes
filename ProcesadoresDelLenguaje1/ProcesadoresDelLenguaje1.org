@@ -18,10 +18,79 @@ Definición de las expresiones regulares.
 Autómatas finitons deterministas (AFD) y no deterministas (AFN)
 
 sintaxis de Lex.
-  
-Algoritmos de conversión de AFD a AFN.
+ 
+** Algoritmos de conversión de AFD a AFN. 
+[[#db1]] 120
 
-Algoritmos de simplificación de un AFD.
+- $s$ Un estado del AFN
+- $T$ un conjuntos de estados del AFN
+
+*entrada*
+un AFN N
+
+*salida*
+
+un AFD D
+
+*operaciones*
+- cerradura-E(s) : Conjunto de estados del AFN alcanzables desde el estado s del AFN con transiciones $\epsilon$.
+- cerradura-E(T) : Conjunto de estados del AFN alzancables desde algún estado s en T con transiciones $\epsilon$.
+- mueve(T,a) : Conjunto de estados del AFN hacia los cuales hay una transición con entrada $a$ desde algún estado s en T del AFN.
+
+
+*proceso*
+Construcción subconjuntos y trabla transiciones.
+Un estado de D es de aceptación si contiene un estado de aceptación del AFN.
+
+#+begin_src pseudocode
+cerradura_E(S0) único estado dentro de estadosD, no está marcado
+WHILE haya un estado T no marcado en estadosD DO BEGIN
+    marcar T;
+    FOR cada símbolo de entrada a DO BEGIN
+        U := cerradura-E(mueve(T,a);
+        IF U no está en estadosD THEN
+            add U como estado no marcado en estadosD;
+        tranD[T,a] := U
+    END
+END
+#+end_src
+
+** Algoritmo de ER a AFN
+[[#db1]] pag 123
+
+** Algoritmos de Minimización de un AFD.
+
+[[#db1]] pag 144
+
+*entrada* : un AFD M
+
+*salida* : un AFD M' que reconoce el mismo lenguaje que M, con el mínimo número de estados.
+
+*proceso*
+
+1. Se construye la partición inicial $\Pi$ := ({estados-aceptación}, {estados-no-aceptación}).
+2. Se aplica [[minimizacion-particion]].
+3. Si $\Pi_{nueva}=\Pi$ entonces $\Pi_{final}$ := $\Pi$, continuar con paso 4.
+   SINO repetir paso 2 con $\Pi$ := $\Pi_{nueva}$.
+4. Se renombran los conjuntos que forman $\Pi_{final}$, se usa un representante de cada conjunto para el renombrado. Se mantienen las transiciones que existian entre estados.
+       - El estado inicial de M debe ser el representante del estado inicial de M'.
+       - Los estados de aceptación de M deben ser representantes en M'.
+5. Si M' tiene un estado inactivo, se elimina.
+   Se eliminan todos los estados que no sean alcanzables.
+
+#+name: minimizacion-particion
+#+begin_src pseudocode
+FOR cada grupo G de PI DO BEGIN
+    partición de G en subgrupos tales que dos estados s y t
+      de G están en el mismo subgrupo si y solo si para todos
+      los símbolos de entrada a, los estados s y t tienen
+      transiciones en a hacia estados del mismo grupo de PI
+
+    sustituir G en PI_nueva por el conjunto de todos los subgrupos formados
+END
+#+end_src
+
+** Notas
 
 *Recursiva por la izquierda*
 Se dice que el no terminal A y su producción son recursivas por la izquierda, ya que la
@@ -46,6 +115,100 @@ CLOSED: [2026-10-10 Sat 11:51]
 - [ ] 3.6
 
 * TEMA 3 Análisis Sintáctico
+** Análisis sintáctico predictivo no recursivo
+[[#db1]] pag 190
+
+*Entrada*
+una cadena w y una tabla de análisis sintáctico M
+
+*Salida*
+derivación por la izquierda de w o un error
+
+*método*
+Configuración inicial
+
+| <l>  |     <r> |        |
+| Pila | Entrada | Salida |
+| $S   |      w$ |        |
+
+#+begin_src pseudocode
+apuntar ae al primer símbolo de w$:
+REPEAT
+    sea X el símbolo de la cima de la pila y a el símbolo apuntado por ae;
+    IF X es un terminal o $ THEN
+        IF X = a THEN
+            extraer X de la pila y avanzar ae;
+        ELSE error()
+    ELSE
+        IF M[X,a] = X -> Y1 ... Yk THEN BEGIN
+            extraer X de la pila;
+            meter Yk ... Y1 en la pila, con Y1 en la cima;
+            emitir la producción X -> Y1 ... Yk
+        ELSE error()
+        END
+    END
+UNTIL X=$ // Pila vacía
+#+end_src
+
+** Operaciones Primero y Siguiente
+[[#db1]] pag 193
+
+- $\alpha$ y $\beta$ son cadenas de símbolos gramaticales.
+- A es un símbolo NO terminal.
+- $ es el final de una forma de frase.
+- S es el símbolo inicial.
+
+*** Operación Primero
+
+*PRIMERO($\alpha$)* :  Conjunto de terminales que inician las cadenas derivadas de $\alpha$.
+Si $\displaystyle \alpha \Rightarrow^* \epsilon$ entonces $\epsilon \in$ PRIMERO($\alpha$).
+Es decir:
+Si existe la derivación $\alpha \Rightarrow^* a\beta$ Entonces $a \in$ PRIMERO($\alpha$).
+
+*Cálculo de PRIMERO(X):*
+Las siguientes reglas se aplican hasta que no se pueda añadir ningún símbolo más (incluido $\epsilon$) a ningún conjunto PRIMERO.
+1. Si X es un terminal entonces PRIMERO(X) es {X}.
+2. Si X $\to \epsilon$ es una producción Entonces $\epsilon \in$ PRIMERO(X).
+3. Si $X \to Y_1 \dots Y_k$ es una producción Entonces
+       - a $\in$ PRIMERO(X)
+         Si para algún $i$, $\epsilon$ está en cada PRIMERO(1) ... PRIMER($i-1$) y a $\in$ PRIMERO($i$).
+       - $\epsilon \in$ PRIMERO(X)
+         Si $\epsilon \in Y_j$ para todo $j \in \{1 \dots k\}$.
+
+*** Operación Siguiente
+
+*SIGUIENTE(A)* : conjunto de terminales que puede aparecer inmediatamente después de A (a la derecha).
+Es decir:
+Si existe la derivación $\alpha \Rightarrow^* \alpha Aa \beta$ Entonces $a \in$ SIGUIENTE(A).
+SI A puede ser el símbolo situado más a la derecha en una forma de frase Entonces $ $\in$ SIGUIENTE(A).
+
+*Cálculo de SIGUIENTE(A)* :
+Aplicar las siguientes reglas hasta que no se pueda añadir ningún símbolo más a ningún conjunto SIGUIENTE(A).
+1. $ $\in$ SIGUIENTE(S), donde S es el símbolo inicial.
+2. Si existe A $\to aB\beta$ Entonces PRIMERO($\beta$) - $\{\epsilon\}$ $\subset$ SIGUIENTE(B).
+3. Si existe A $\to aB$ o A $\to aB\beta$ donde $\epsilon \in$ PRIMERO($\beta$) Entonces Siguiente(A) $\subset$ Siguiente(B).
+
+** Construcción de tablas de análisis sintáctico
+:PROPERTIES:
+:CUSTOM_ID: tabla_analisis_sintactico
+:END:
+=Operación Esperado($A \to \alpha$).=
+
+*Premisa* : SI A $\to \alpha$ es una producción con *a* $\in$ PRIMERO($\alpha$) ENTONCES
+se expande A por $\alpha$ si *a* es el símbolo actual de entrada.
+SI $\alpha = 0$ o $\alpha \Rightarrow^* \epsilon$ ENTONCES
+se expande A por $\alpha$ si *a* es el sí el actual símbolo de entrada (también $) está en SIGUIENTE(A).
+
+*Algoritmo* :
+Entrada : una gramática G
+Salida : Tabla de análisis M
+
+*Proceso* :
+1. Para cada producción $A \to \alpha$ dense los pasos 2 y 3.
+2. Para cada terminal $a$ de PRIMERO($\alpha$), A $\to \alpha \in M[A,a]$.
+3. SI $\epsilon \in$ PRIMERO($\alpha$) ENTONCES $A \to \alpha \in M[A,b]$ para cada terminal $b$ (o $) de SIGUIENTE(A).
+4. Cada entrada no definida de *M* es *error*.
+
 ** Plan de Trabajo
 *** Lectura Atenta [5/5]
 
@@ -63,6 +226,18 @@ CLOSED: [2026-10-10 Sat 11:51]
 - [ ] 4.8.4
 
 * TEMA 4 Análisis sintáctico Descendente
+
+** Gramáticas LL(1)
+[[#db1]] pag 196
+
+Puede aplicarse [[#tabla_analisis_sintactico]], si G es ambigua o tiene recursividad por la izquierda, M tendrá almenos una entrada con definición múltiple.
+
+Se aplica el análisis sintáctico predictivo no recursivo.
+
+Gramáticas LL(1) nunca puede ser recursiva por la izquierda o ambigua.
+
+- [ ] Control de erroes en modo pánico (estudiar)
+
 ** Plan de Trabajo
 
 *** Lectura Atenta [4/4]
@@ -86,9 +261,7 @@ CLOSED: [2026-10-10 Sat 11:51]
 *** Ejercicios
 - [ ] 4.5.5
 
-
 * Practica
-
 
 * Bibliografía
 ** Compiladores principios, técnicas y herramientas
@@ -98,3 +271,11 @@ CLOSED: [2026-10-10 Sat 11:51]
 :END:
 [[file:/var/mnt/data/Devs/UNED/UNEDDocs/ProcesadoresDelLenguaje1/Compiladores Principios Tecnicas y Herramientas, Aho (2a Edicion).pdf][pdf file]]
 [[file:/var/mnt/data/Devs/UNED/UNEDDocs/ProcesadoresDelLenguaje1/][pdf directory]]
+
+** Dragon Book 1 (Compiladores principios, técnicas y herramientas)
+:PROPERTIES:
+:TITLE: Compiladores principios, técnicas y herramientas
+:CUSTOM_ID: db1
+:END:
+
+Primera edición del dragon book.
